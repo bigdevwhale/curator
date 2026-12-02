@@ -165,6 +165,15 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
 
     LaunchedEffect(note) { if (note != null) { delay(1800); note = null } }
 
+    // The shots marked to keep in the series on top (#8), the best of them (#9), and the one looked at closely (#7);
+    // all belong to that one card. The best are always among the kept: marking one keeps it, unmarking it takes the star off too.
+    val topId = deck.firstOrNull()?.first()?.id
+    var picks by remember(topId) { mutableStateOf(emptySet<Long>()) }
+    var best by remember(topId) { mutableStateOf(emptySet<Long>()) }
+    fun toggle(x: Item) { if (x.id in picks) { picks = picks - x.id; best = best - x.id } else picks = picks + x.id }
+    fun star(x: Item) { if (x.id in best) best = best - x.id else { best = best + x.id; picks = picks + x.id } }
+    var lens by remember(topId) { mutableStateOf<Int?>(null) }
+
     fun commit(d: Dir, hall: Hall? = null) {
         val card = deck.firstOrNull() ?: return
         val x = card.first()
@@ -220,7 +229,12 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
 
     fun act(d: Dir) {
         if (busy || deck.isEmpty()) return
-        if (deck.first().size > 1) { note = ctx.getString(R.string.series_first); return }
+        if (deck.first().size > 1) {
+            // On a series the star makes the marked shots the best (#9); the other directions belong to its own buttons.
+            if (d == Dir.EX && picks.isNotEmpty()) best = if (best.containsAll(picks)) best - picks else best + picks
+            else note = ctx.getString(R.string.series_first)
+            return
+        }
         if (d == Dir.HALL) { back(); picking = true } else fly(d)
     }
 
@@ -232,21 +246,19 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
         c.write { for (x in s.card) restore(x) }
     }
 
-    /** The shots in [keep] stay and the rest go to the act (#8); null keeps them all; [all] writes off every one (#1). */
-    fun series(card: List<Item>, keep: Set<Long>?, all: Boolean = false) {
+    /**
+     * The shots in [keep] stay and the rest go to the act (#8); null keeps them all; [all] writes off every one (#1).
+     * Those of the kept in [ex] become exhibits, the best of the series (#9).
+     */
+    fun series(card: List<Item>, keep: Set<Long>?, ex: Set<Long> = emptySet(), all: Boolean = false) {
         val off = if (all) card else if (keep == null) emptyList() else card.filter { it.id !in keep }
-        val delta = Tally(keep = card.size - off.size, act = off.size, bytes = off.sumOf { it.size })
+        val stars = card.count { it !in off && it.id in ex }
+        val delta = Tally(keep = card.size - off.size - stars, ex = stars, act = off.size, bytes = off.sumOf { it.size })
         hist += Step(card, delta)
         tally += delta
         deck.removeAt(0)
-        c.write { for (x in card) decide(x, if (x in off) Verdict.ACT else Verdict.KEEP) }
+        c.write { for (x in card) decide(x, if (x in off) Verdict.ACT else if (x.id in ex) Verdict.EXHIBIT else Verdict.KEEP) }
     }
-
-    // The shots marked to keep in the series on top (#8), and the one looked at closely (#7); both belong to that one card.
-    val topId = deck.firstOrNull()?.first()?.id
-    var picks by remember(topId) { mutableStateOf(emptySet<Long>()) }
-    fun toggle(x: Item) { picks = if (x.id in picks) picks - x.id else picks + x.id }
-    var lens by remember(topId) { mutableStateOf<Int?>(null) }
 
     // The card after next gets its picture now, so it never shows up empty under the top one.
     val ahead = deck.getOrNull(2)?.first()
@@ -262,7 +274,7 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
             if (empty) Text(stringResource(R.string.crate_empty), style = T.Italic.copy(color = C.muted), textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center))
             deck.getOrNull(1)?.let { under ->
-                Box(Modifier.fillMaxSize().graphicsLayer { scaleX = .95f; scaleY = .95f; translationY = 14.dp.toPx(); alpha = .8f * lift.value }) { CardFace(under, cr, ru, null, false, false, emptySet()) {} }
+                Box(Modifier.fillMaxSize().graphicsLayer { scaleX = .95f; scaleY = .95f; translationY = 14.dp.toPx(); alpha = .8f * lift.value }) { CardFace(under, cr, ru, null, false, false, emptySet(), emptySet()) {} }
             }
             deck.firstOrNull()?.let { top ->
                 val key = top.first().id
@@ -312,8 +324,8 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
                             }
                         })
                 ) {
-                    CardFace(top, cr, ru, dir?.let { it to strength }, fit, exStamp, picks, onPick = ::toggle, onLens = { lens = it },
-                        onAll = { series(top, null, all = true) }) { keep -> series(top, keep) }
+                    CardFace(top, cr, ru, dir?.let { it to strength }, fit, exStamp, picks, best, onPick = ::toggle, onStar = ::star, onLens = { lens = it },
+                        onAll = { series(top, null, all = true) }) { keep -> series(top, keep, best) }
                 }
             }
         }
@@ -336,7 +348,7 @@ private fun Table(cr: Crate, label: String, h: Home, nav: Nav, next: () -> Unit)
     }
 
     lens?.let { i ->
-        deck.firstOrNull()?.takeIf { it.size > 1 }?.let { card -> Lens(card, i, picks, onPick = ::toggle) { lens = null } }
+        deck.firstOrNull()?.takeIf { it.size > 1 }?.let { card -> Lens(card, i, picks, best, onPick = ::toggle, onStar = ::star) { lens = null } }
     }
 
     if (expert) ExpertSheet(cr, total) { saved ->
@@ -376,8 +388,8 @@ private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 /** One card on the table: a thing on its inventory card, or a series to choose the original from. */
 @Composable
 private fun CardFace(
-    card: List<Item>, cr: Crate, ru: Boolean, stamp: Pair<Dir, Float>?, fit: Boolean, ex: Boolean, picks: Set<Long>,
-    onPick: (Item) -> Unit = {}, onLens: (Int) -> Unit = {}, onAll: () -> Unit = {}, onSeries: (Set<Long>?) -> Unit,
+    card: List<Item>, cr: Crate, ru: Boolean, stamp: Pair<Dir, Float>?, fit: Boolean, ex: Boolean, picks: Set<Long>, best: Set<Long>,
+    onPick: (Item) -> Unit = {}, onStar: (Item) -> Unit = {}, onLens: (Int) -> Unit = {}, onAll: () -> Unit = {}, onSeries: (Set<Long>?) -> Unit,
 ) {
     val ctx = LocalContext.current
     val x = card.first()
@@ -393,12 +405,18 @@ private fun CardFace(
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(card, key = { _, it -> it.id }) { i, it ->
                     val on = it.id in picks
+                    val star = it.id in best
                     // A tap names the original; a long press, or the lens, shows the shot over the whole screen.
                     Box(Modifier.aspectRatio(.8f).clip(RoundedCornerShape(12.dp)).combinedClickable(onLongClick = { onLens(i) }) { onPick(it) }.then(if (on) Modifier.border(3.dp, C.accent, RoundedCornerShape(12.dp)) else Modifier)
                         .alpha(if (picks.isNotEmpty() && !on) .45f else 1f)) {
                         Thumb(it, Modifier.fillMaxSize(), px = 360, shape = RoundedCornerShape(12.dp))
-                        if (on) Text(stringResource(R.string.original).uppercase(), style = T.Caps.copy(color = C.onAccent, letterSpacing = T.Caps.letterSpacing * .4f),
+                        if (on) Text(stringResource(if (star) R.string.s_ex else R.string.original).uppercase(), style = T.Caps.copy(color = C.onAccent, letterSpacing = T.Caps.letterSpacing * .4f),
                             modifier = Modifier.align(Alignment.BottomStart).padding(4.dp).background(C.accent).padding(horizontal = 5.dp))
+                        // The star makes the shot the best right here, so it need not be opened again after the crate (#9).
+                        Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(32.dp).clip(CircleShape).background(if (star) C.accent else Color(0x73000000)).clickable { onStar(it) },
+                            contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Star, stringResource(R.string.a_ex), tint = if (star) C.onAccent else Color.White, modifier = Modifier.size(20.dp))
+                        }
                         Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp).clip(CircleShape).background(Color(0x73000000)).clickable { onLens(i) },
                             contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.ZoomIn, stringResource(R.string.lens_open), tint = Color.White, modifier = Modifier.size(20.dp))

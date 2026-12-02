@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.2] - 2026-12-02
+
+### Added
+- **The best of a series is marked right there (#9).** Each of the similar shots has a star: it makes the shot the best and keeps it, so it no longer has to be opened again after the crate to get its star. The full-screen view has the star next to «Keep this one», and the ★ button under the card stars the shots already marked. The best go to the main hall, the other marked stay, the rest go into the act.
+
+<!-- tg
+В похожих кадрах теперь можно сразу отметить лучшее: на каждой миниатюре есть звёздочка, и в просмотре на весь экран тоже
+Отмеченный звёздочкой кадр остаётся и попадает в главный зал, возвращаться к нему после разбора больше не нужно
+-->
+
 ## [1.3.1] - 2026-11-26
 
 ### Changed

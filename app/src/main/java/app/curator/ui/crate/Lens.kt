@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,6 +30,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import app.curator.ui.theme.C
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
@@ -69,10 +75,10 @@ private val SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss")
 
 /**
  * The shots of a series one by one, over the whole screen, to tell near-identical frames apart (#7):
- * swipe between them, pinch or double-tap to look closer, and mark the ones to keep from here (#8).
+ * swipe between them, pinch or double-tap to look closer, and mark the ones to keep (#8) and the best (#9) from here.
  */
 @Composable
-fun Lens(card: List<Item>, start: Int, picks: Set<Long>, onPick: (Item) -> Unit, onClose: () -> Unit) {
+fun Lens(card: List<Item>, start: Int, picks: Set<Long>, best: Set<Long>, onPick: (Item) -> Unit, onStar: (Item) -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val ru = LocalContext.current.ru
     val pager = rememberPagerState(start.coerceIn(0, card.lastIndex)) { card.size }
@@ -106,8 +112,16 @@ fun Lens(card: List<Item>, start: Int, picks: Set<Long>, onPick: (Item) -> Unit,
             Text("$time$dims · ${Fmt.bytes(x.size, ru)}", style = T.Label.copy(color = Color.White), textAlign = TextAlign.Center)
             Text(stringResource(R.string.lens_hint), style = T.Label.copy(color = Color.White.copy(alpha = .7f)), textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
-            Btn(stringResource(if (on) R.string.lens_picked else R.string.lens_pick), { onPick(x) },
-                Modifier.fillMaxWidth(), if (on) Kind.GREEN else Kind.ACCENT, icon = if (on) Icons.Rounded.Check else null)
+            val star = x.id in best
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Btn(stringResource(if (on) R.string.lens_picked else R.string.lens_pick), { onPick(x) },
+                    Modifier.weight(1f), if (on) Kind.GREEN else Kind.ACCENT, icon = if (on) Icons.Rounded.Check else null)
+                Spacer(Modifier.width(10.dp))
+                // The best of the series, marked where the frames are compared (#9); it keeps the shot as well.
+                IconBtn(Icons.Rounded.Star, { onStar(x) }, Modifier.border(1.dp, if (star) C.accent else Color.White.copy(alpha = .5f), CircleShape),
+                    tint = if (star) C.onAccent else Color.White, bg = if (star) C.accent else Color(0x33FFFFFF), size = 48.dp,
+                    desc = stringResource(if (star) R.string.lens_best_on else R.string.lens_best))
+            }
         }
     }
 }

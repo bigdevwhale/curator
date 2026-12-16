@@ -151,7 +151,7 @@ fun HallScreen(id: Long, h: Home, nav: Nav) {
                     Btn(stringResource(R.string.a_del), { c.write { decide(x, Verdict.ACT) }; look = null }, Modifier.weight(1f), Kind.RED)
                 }
                 if (!main) Btn(stringResource(R.string.out_of_hall), { c.write { decide(x, x.verdict, null) }; look = null }, Modifier.fillMaxWidth().padding(top = 8.dp), Kind.GHOST)
-                if (!x.fake) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
+                if (!x.fake || x.video) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clickable { openInGallery(ctx, x) }.padding(top = 10.dp))
             }
         }

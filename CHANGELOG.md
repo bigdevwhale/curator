@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.3] - 2026-12-16
+
+### Fixed
+- **Videos fill the screen (#10).** The player fits a video to the screen keeping its proportions; a small or vertical clip no longer plays as a little box in the middle of black.
+
+### Changed
+- The demo carries a short clip of its own, so its videos really open in the player.
+
+<!-- tg
+В «Кураторе» видео теперь открывается на весь экран с сохранением пропорций – маленький или вертикальный ролик больше не играет крошечным окошком посреди чёрного фона.
+-->
+
 ## [1.3.2] - 2026-12-02
 
 ### Added

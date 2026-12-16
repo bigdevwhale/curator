@@ -168,7 +168,7 @@ fun ActScreen(h: Home, nav: Nav) {
                     Btn(stringResource(R.string.return_fonds), { c.write { decide(x, Verdict.KEEP) }; look = null }, Modifier.weight(1f), Kind.GREEN)
                     Btn(stringResource(R.string.leave_in_act), { look = null }, Modifier.weight(1f), Kind.GHOST)
                 }
-                if (!x.fake) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
+                if (!x.fake || x.video) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clickable { openInGallery(ctx, x) }.padding(top = 10.dp))
             }
         }

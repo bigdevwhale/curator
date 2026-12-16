@@ -105,7 +105,7 @@ fun KeptScreen(month: Int, nav: Nav) {
                     else Btn(stringResource(R.string.a_ex), { c.write { decide(x, Verdict.EXHIBIT) }; look = null }, Modifier.weight(1f), Kind.ACCENT)
                     Btn(stringResource(R.string.a_del), { c.write { decide(x, Verdict.ACT) }; look = null }, Modifier.weight(1f), Kind.RED)
                 }
-                if (!x.fake) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
+                if (!x.fake || x.video) Text(stringResource(R.string.open_gallery), style = T.Label.copy(color = C.accent), textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clickable { openInGallery(ctx, x) }.padding(top = 10.dp))
             }
         }

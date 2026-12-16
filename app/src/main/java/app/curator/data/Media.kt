@@ -37,7 +37,7 @@ object Media {
         else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
 
-    fun uri(it: Item): Uri = ContentUris.withAppendedId(
+    fun uri(it: Item): Uri = if (app.curator.BuildConfig.DEMO && it.video) Uri.parse("android.resource://${app.curator.BuildConfig.APPLICATION_ID}/raw/demo_clip") else ContentUris.withAppendedId(
         if (it.video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, it.id)
 
     /** Every photo and video the museum can see. */

@@ -16,6 +16,8 @@ val releaseKeystore = System.getenv("SIGNING_KEYSTORE_PATH")?.let(::file)?.takeI
 
 android {
     namespace = "app.curator"
+    // the demo carries a small vertical clip of its own, so its one video really plays (#10)
+    if (demo) sourceSets["main"].res.srcDir("src/demo/res")
     compileSdk = 36
 
     defaultConfig {

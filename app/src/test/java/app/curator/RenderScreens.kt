@@ -15,6 +15,7 @@ import app.curator.ui.Tab
 import app.curator.ui.onboarding.Onboarding
 import app.curator.ui.theme.CuratorTheme
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +97,15 @@ abstract class ScreensBase {
     }
     @Test fun halls() = screen("4-halls", Tab.HALLS)
     @Test fun act() = screen("5-act", Tab.ACT)
+    /** A long act: the signature is in sight without scrolling (#11). */
+    @Test fun actLong() {
+        val st = seed()
+        kotlinx.coroutines.runBlocking {
+            val nine = app.container.items.act().first { it.isNotEmpty() }
+            app.container.items.insertAll((1..60).map { nine[it % nine.size].let { x -> x.copy(id = x.id + 1_000_000L * it) } })
+        }
+        shot("5-act-long", s(R.string.tab_halls)) { CuratorRoot(st, System.currentTimeMillis(), Tab.ACT, null) }
+    }
     @Test fun hall() = screen("6-hall", Tab.HALLS, Overlay.Hall(1))
     @Test fun chronicle() = screen("7-chronicle", Tab.MUSEUM, Overlay.Chronicle)
     @Test fun settings() = screen("8-settings", Tab.MUSEUM, Overlay.Settings)

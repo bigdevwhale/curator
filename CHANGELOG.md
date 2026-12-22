@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.4] - 2026-12-22
+
+### Changed
+- **The act is signed without scrolling (#11).** The signature line and the «Sign» button stay at the bottom of the screen however many things are in the act; the photos scroll above them.
+
+<!-- tg
+В «Кураторе» кнопка «Подписать» теперь всегда внизу экрана.
+Больше не нужно листать весь акт до конца, сколько бы снимков в нём ни было.
+-->
+
 ## [1.3.3] - 2026-12-16
 
 ### Fixed

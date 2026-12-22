@@ -107,7 +107,8 @@ fun ActScreen(h: Home, nav: Nav) {
         }
     }
 
-    LazyVerticalGrid(GridCells.Fixed(4), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
+    LazyVerticalGrid(GridCells.Fixed(4), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, top = 18.dp)) {
                 Text(stringResource(R.string.act_form).uppercase(), style = T.Caps)
@@ -141,18 +142,20 @@ fun ActScreen(h: Home, nav: Nav) {
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.background(C.surface, RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)).padding(16.dp)) {
-                if (act.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(stringResource(R.string.curator_sign), style = T.Label, modifier = Modifier.weight(1f))
-                        Box(Modifier.width(140.dp).height(30.dp).drawBehind { drawLine(C.ink, Offset(0f, size.height), Offset(size.width, size.height), 2f) }, contentAlignment = Alignment.BottomCenter) {
-                            if (signedName) Text(stringResource(R.string.curator_name), style = T.Italic.copy(color = Color(0xFF1F3C8A)))
-                        }
-                    }
-                    Btn(stringResource(R.string.sign_free, Fmt.bytes(bytes, ru)), ::sign, Modifier.fillMaxWidth().padding(top = 16.dp), Kind.RED, enabled = signing.isEmpty() || !signedName)
-                    Text(stringResource(R.string.sign_hint), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                }
+                if (act.isNotEmpty()) Text(stringResource(R.string.sign_hint), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+    // the signature stays in sight however long the act is (#11); the things scroll above it
+    if (act.isNotEmpty()) Column(Modifier.fillMaxWidth().background(C.surface).drawBehind { drawLine(C.line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }.padding(horizontal = 20.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(stringResource(R.string.curator_sign), style = T.Label, modifier = Modifier.weight(1f))
+            Box(Modifier.width(140.dp).height(30.dp).drawBehind { drawLine(C.ink, Offset(0f, size.height), Offset(size.width, size.height), 2f) }, contentAlignment = Alignment.BottomCenter) {
+                if (signedName) Text(stringResource(R.string.curator_name), style = T.Italic.copy(color = Color(0xFF1F3C8A)))
+            }
+        }
+        Btn(stringResource(R.string.sign_free, Fmt.bytes(bytes, ru)), ::sign, Modifier.fillMaxWidth().padding(top = 10.dp), Kind.RED, enabled = signing.isEmpty() || !signedName)
+    }
     }
 
     if (stamp.value > 0f) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

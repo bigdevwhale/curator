@@ -133,8 +133,8 @@
     <string name="act_hint">Пока акт не подписан, ничего не удаляется. Коснитесь предмета, чтобы рассмотреть его или всё-таки оставить.</string>
     <string name="curator_sign">Хранитель</string>
     <string name="curator_name">Хранитель</string>
-    <string name="sign_free">Подписать — освободить %1$s</string>
-    <string name="sign_hint">Телефон спросит разрешения один раз — за всё сразу.</string>
+    <string name="sign_free">Подписать – освободить %1$s</string>
+    <string name="sign_hint">Телефон спросит разрешения один раз – за всё сразу.</string>
     <string name="act_signed">Акт подписан</string>
     <string name="return_fonds">Не удалять</string>
     <string name="leave_in_act">Оставить в акте</string>
